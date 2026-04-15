@@ -65,6 +65,14 @@ The pipeline follows a deterministic geometric plan to ensure efficiency on a CP
 
 -----
 
+# Build the image
+docker build -t cpu-3d-reconstruct .
+# Run the container (mounting the current directory for output)
+docker run -v $(pwd):/app cpu-3d-reconstruct
+
+
+-----
+
 ## 🏁 Roadmap & Future Work
 
 While this project is primarily focused on **CPU accessibility**, future iterations will expand capabilities for different hardware tiers:
