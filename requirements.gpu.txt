@@ -1,0 +1,5 @@
+opencv-python-headless==4.10.0.84
+open3d==0.19.0
+numpy==2.2.4
+pillow==11.1.0
+segment-anything-fa==2.0.1

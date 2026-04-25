@@ -1,0 +1,34 @@
+# Use an official ROCm PyTorch image as a parent image
+FROM rocm/pytorch:latest
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Set the working directory in the container
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libgl1 \
+    libglib2.0-0 \
+    libgomp1 \
+    git \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy the current directory contents into the container at /app
+COPY . /app
+
+# Install Python dependencies
+# We use the pre-installed PyTorch from the ROCm image and just install the rest
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Create a directory for weights
+RUN mkdir -p /app/weights
+
+# Command to run the application
+ENTRYPOINT ["python", "main.py"]
+CMD ["--help"]
