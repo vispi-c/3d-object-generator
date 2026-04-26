@@ -33,6 +33,15 @@ docker build -t 3d-reconstruct-gpu -f environment/Dockerfile.gpu .
 docker run --rm --device /dev/kfd --device /dev/dri -v $(pwd):/app -v /path/to/images:/images 3d-reconstruct-gpu --input /images/input.jpg --output output.stl --device cuda
 ```
 
+### Video Processing (Sequence of STL)
+```bash
+# CPU
+docker run --rm -v $(pwd):/app -v /path/to/videos:/videos 3d-reconstruct-cpu python video_to_3d.py --input /videos/input.mp4 --output_dir output_meshes
+
+# GPU
+docker run --rm --device /dev/kfd --device /dev/dri -v $(pwd):/app -v /path/to/videos:/videos 3d-reconstruct-gpu python video_to_3d.py --input /videos/input.mp4 --output_dir output_meshes --device cuda
+```
+
 **Note:** `--device cuda` is the correct flag for both NVIDIA (CUDA) and AMD (ROCm) GPUs.
 
 ## Dependencies
