@@ -5,7 +5,7 @@ class BackProjector:
     def __init__(self, focal_length=1.0):
         self.focal_length = focal_length
 
-    def project(self, depth_map, mask):
+    def project(self, depth_map, mask, transformation_matrix=None):
         h, w = depth_map.shape
         i, j = np.indices((h, w))
         z = depth_map * 0.9 + 0.1
@@ -16,4 +16,6 @@ class BackProjector:
         points = points[mask_flat]
         pcd = o3d.geometry.PointCloud()
         pcd.points = o3d.utility.Vector3dVector(points)
+        if transformation_matrix is not None:
+            pcd.transform(transformation_matrix)
         return pcd
