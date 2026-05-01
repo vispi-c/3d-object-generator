@@ -18,6 +18,7 @@ Converts single RGB images into watertight, 3D-printable `.stl` meshes using a 5
 - `src/depth.py`: `DepthPredictor` class (uses `trust_repo=True`).
 - `src/projection.py`: `BackProjector` class.
 - `src/mesh.py`: `MeshGenerator` class (Poisson depth=8 default).
+- `src/point_cloud.py`: `PointCloudAccumulator` class (ICP alignment, global accumulation).
 
 ## Building & Running
 
@@ -33,14 +34,28 @@ docker build -t 3d-reconstruct-gpu -f environment/Dockerfile.gpu .
 docker run --rm --device /dev/kfd --device /dev/dri -v $(pwd):/app -v /path/to/images:/images 3d-reconstruct-gpu --input /images/input.jpg --output output.stl --device cuda
 ```
 
-### Video Processing (Sequence of STL)
+### Video Processing (Global Accumulation)
+
+Converts video sequences into a single merged 3D model using ICP alignment:
+
 ```bash
 # CPU
-docker run --rm -v $(pwd):/app -v /path/to/videos:/videos 3d-reconstruct-cpu python video_to_3d.py --input /videos/input.mp4 --output_dir output_meshes
+docker run --rm -v $(pwd):/app -v /path/to/videos:/videos 3d-reconstruct-cpu python video_to_3d.py --input /videos/input.mp4 --output output.stl
 
 # GPU
-docker run --rm --device /dev/kfd --device /dev/dri -v $(pwd):/app -v /path/to/videos:/videos 3d-reconstruct-gpu python video_to_3d.py --input /videos/input.mp4 --output_dir output_meshes --device cuda
+docker run --rm --device /dev/kfd --device /dev/dri -v $(pwd):/app -v /path/to/videos:/videos 3d-reconstruct-gpu python video_to_3d.py --input /videos/input.mp4 --output output.stl --device cuda
+
+# With debug output (saves intermediate point clouds)
+docker run --rm -v $(pwd):/app -v /path/to/videos:/videos 3d-reconstruct-cpu python video_to_3d.py --input /videos/input.mp4 --output output.stl --debug
 ```
+
+**Options:**
+- `--fps N`: Extract N frames per second (default: 1)
+- `--voxel_size N`: Voxel downsampling size for point cloud merging (default: 0.01)
+- `--icp_max_iter N`: Maximum ICP iterations per frame (default: 50)
+- `--debug`: Save intermediate point clouds as PLY files
+
+**How it works:** Instead of creating one STL per frame, the pipeline aligns each frame's point cloud using Iterative Closest Point (ICP) registration and merges them into a single global point cloud before final mesh reconstruction.
 
 **Note:** `--device cuda` is the correct flag for both NVIDIA (CUDA) and AMD (ROCm) GPUs.
 
